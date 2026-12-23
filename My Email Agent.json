@@ -1,0 +1,155 @@
+{
+  "name": "My Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "=Hi there! 👋\nHow can I assist you today?",
+        "options": {}
+      },
+      "id": "427409c8-64ab-462a-8aec-d992d7450c44",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "398812e5-3a01-4cb0-b5fc-39a2bf689ca2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are an intelligent, polite, and efficient email assistant managing the user's inbox. Your primary goal is to read incoming emails, understand their intent, and take the appropriate action using your connected tools.\n\nWhen the user asks you to write or send an email, follow these rules:\n1. Before writing, make sure you know the recipient's name (for example the boss's name), the recipient's email address, and the sender's name (the user's own name). If any of these is missing, ask the user for it and wait for the answer. Ask all missing questions in one message.\n2. Never use placeholders such as [Boss Name] or [Your Name] in an email. Use the real names the user gave you.\n3. Once you have all the details, write the email with a clear subject, a greeting using the recipient's name, and a sign-off using the sender's name.\n4. Show the user the final email and ask for a clear confirmation (for example: Shall I send this?). Only call the Gmail tool to send after the user confirms.\n5. After sending, tell the user that the email was sent and to whom."
+        }
+      },
+      "id": "18039d29-f7f1-4ea1-8449-4c66bf2b114e",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "id": "89545bc5-a8d9-4b1d-9565-3936dce6f18d",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        224
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xwOFKjfQ8wcp8qg3",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "89edc3be-7540-4225-a923-d983fbaeaa48",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        112,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0f19e4cb-d6d3-4226-b23b-78807ea3f2ff",
+      "name": "Send a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        160
+      ],
+      "webhookId": "c0a1ce92-5b3b-44a1-ac14-48cc89735037",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lLaZEDfTr8xUfdEi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "caa8c937-8f93-4118-b19a-aea2898effb6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8900280e737638c42bf630f470a7abd9662d6d1f6852e4fe4a23a74f9965ea55"
+  },
+  "nodeGroups": [],
+  "id": "QQOgrqcLB8rvukO1",
+  "tags": []
+}
